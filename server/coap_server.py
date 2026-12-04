@@ -1,6 +1,5 @@
 import asyncio
 import json
-from logging import root
 import sys
 import os
 import aiocoap
@@ -25,7 +24,7 @@ class SensorResource(resource.Resource):
             print(f"[CoAP Server] POST diterima di /{self.name} | ID: {msg_id}")
         except Exception as e:
             print(f"[CoAP Server] Error parsing POST: {e}")
-        return aiocoap.Message(code=aiocoap.CHANGED, payload=self.latest_payload)
+        return aiocoap.Message(code=aiocoap.CHANGED, payload=b"OK")
 
     async def render_get(self, request):
         return aiocoap.Message(code=aiocoap.CONTENT, payload=self.latest_payload)

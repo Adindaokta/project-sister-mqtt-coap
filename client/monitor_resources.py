@@ -29,7 +29,6 @@ def monitor_process(duration_sec=600, interval_sec=1):
     mem_samples = []
     start_time = time.time()
     
-    # Panggilan awal cpu_percent agar pembacaan berikutnya akurat
     proc.cpu_percent(interval=None)
     
     while (time.time() - start_time) < duration_sec:

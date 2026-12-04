@@ -44,7 +44,6 @@ async def worker_mqtt_to_coap(coap_ctx):
         seq = data.get("sequence", -1)
         log_event("conversion.csv", msg_id, seq, "MQTT_RECV", timestamp=recv_ts)
 
-        start_conv_ts = time.time()
         request = aiocoap.Message(
             code=aiocoap.POST,
             payload=raw_payload.encode("utf-8"),
@@ -56,6 +55,7 @@ async def worker_mqtt_to_coap(coap_ctx):
             log_event("conversion.csv", msg_id, seq, "COAP_POST_SENT", timestamp=end_conv_ts, status=str(response.code))
             print(f"[MQTT->CoAP] ID: {msg_id} | Delay konversi: {(end_conv_ts - recv_ts)*1000:.2f} ms")
         except Exception as e:
+            print(f"[MQTT->CoAP ERROR] {msg_id}: {e}")
             log_event("conversion.csv", msg_id, seq, "COAP_POST_FAIL", status="ERR", detail=str(e))
 
 # 3. Worker Polling CoAP GET (Interval 1 detik) -> MQTT Publish
@@ -88,7 +88,7 @@ async def worker_coap_to_mqtt(coap_ctx, mqtt_client):
             log_event("conversion.csv", msg_id, seq, "MQTT_PUB_SENT", timestamp=pub_ts)
             print(f"[CoAP->MQTT] ID baru diteruskan: {msg_id}")
         except Exception as e:
-            pass
+            print(f"[CoAP->MQTT ERROR] {e}")
 
 # 4. Monitor Resource CPU & Memori proses Conversion Server
 async def monitor_resources():
